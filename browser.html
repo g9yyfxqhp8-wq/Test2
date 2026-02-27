@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Browser - YousefOS</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #111;
+  color: white;
+}
+
+#topbar {
+  display: flex;
+  padding: 6px;
+  background: #1a1a1a;
+}
+
+#urlInput {
+  flex: 1;
+  padding: 6px;
+  font-size: 14px;
+  border: none;
+  outline: none;
+  background: #222;
+  color: white;
+}
+
+#goBtn {
+  padding: 6px 10px;
+  font-size: 14px;
+  border: none;
+  background: #333;
+  color: white;
+}
+
+#goBtn:active {
+  background: #444;
+}
+
+iframe {
+  width: 100%;
+  height: calc(100vh - 40px);
+  border: none;
+  background: white;
+}
+
+#errorBox {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  background: #222;
+  padding: 20px;
+  display: none;
+  text-align: center;
+}
+
+#errorBox button {
+  margin-top: 10px;
+  padding: 6px 12px;
+  border: none;
+  background: #333;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="topbar">
+  <input id="urlInput" placeholder="Search or enter URL">
+  <button id="goBtn">Go</button>
+</div>
+
+<iframe id="browserFrame"></iframe>
+
+<div id="errorBox">
+  <h3>Shopping Not Allowed</h3>
+  <p>This website is blocked on YousefOS.</p>
+  <button onclick="closeError()">Close</button>
+</div>
+
+<script>
+const proxy = "https://yousefos-proxyserver.vercel.app/fetch?url=";
+
+const input = document.getElementById("urlInput");
+const button = document.getElementById("goBtn");
+const frame = document.getElementById("browserFrame");
+const errorBox = document.getElementById("errorBox");
+
+const blockedWords = [
+  "amazon","ebay","aliexpress","shop",
+  "checkout","cart","buy","store"
+];
+
+function isBlocked(url){
+  return blockedWords.some(word => url.toLowerCase().includes(word));
+}
+
+function loadPage(){
+  let value = input.value.trim();
+  if(!value) return;
+
+  if(!value.startsWith("http")){
+    value = "https://duckduckgo.com/?q=" + encodeURIComponent(value);
+  }
+
+  if(isBlocked(value)){
+    errorBox.style.display = "block";
+    frame.srcdoc = "";
+    return;
+  }
+
+  frame.src = proxy + encodeURIComponent(value);
+}
+
+function closeError(){
+  errorBox.style.display = "none";
+}
+
+button.onclick = loadPage;
+
+input.addEventListener("keydown", function(e){
+  if(e.key === "Enter") loadPage();
+});
+</script>
+
+</body>
+</html>
